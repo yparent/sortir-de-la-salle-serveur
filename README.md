@@ -40,7 +40,7 @@ Les solutions de référence sont dans un dossier `solution/` de chaque case. Es
 | Case | Date | Défi | Statut |
 | --- | --- | --- | --- |
 | 01 | mar. 1er déc. | [La carte de ce qui tourne](cases/01-la-carte/) | Ouverte |
-| 02 | mer. 2 déc. | Tout dans Git | 2 déc. à 18h |
+| 02 | mer. 2 déc. | [Tout dans Git](cases/02-tout-dans-git/) | Ouverte |
 | 03 | jeu. 3 déc. | Le script qu'on ose relancer | 3 déc. à 18h |
 | 04 | ven. 4 déc. | Brûler le post-it (SSH propre) | 4 déc. à 18h |
 | 05 | sam. 5 déc. | La sauvegarde qui prouve | 5 déc. à 18h |

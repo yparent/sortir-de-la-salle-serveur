@@ -1,0 +1,35 @@
+# Case 02 · .gitignore de départ pour un dépôt d'infra
+# À renommer en .gitignore à la racine de ton dépôt, AVANT le premier commit.
+
+# Clés et certificats
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+
+# Fichiers d'environnement et secrets en clair
+.env
+.env.*
+!.env.example
+*.vault-pass
+# Pas de motif *secret* ici : à la case 08, tu commiteras des secrets CHIFFRÉS avec sops.
+
+# Sauvegardes et dumps (souvent pleins de données clients)
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.tar.gz
+
+# Fichiers d'état d'infra (contiennent des secrets, voir case 11)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Bruit
+*.swp
+*~
+.DS_Store
