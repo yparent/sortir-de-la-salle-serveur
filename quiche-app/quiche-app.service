@@ -1,0 +1,21 @@
+[Unit]
+Description=Quiche & Clic, la boutique
+After=network.target
+
+[Service]
+User=quiche
+Group=quiche
+EnvironmentFile=/etc/quiche/quiche.env
+ExecStart=/usr/bin/python3 /opt/quiche/app.py serve
+Restart=on-failure
+RestartSec=2
+
+# Durcissement de base : le service n'écrit que dans sa base.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/quiche
+
+[Install]
+WantedBy=multi-user.target
