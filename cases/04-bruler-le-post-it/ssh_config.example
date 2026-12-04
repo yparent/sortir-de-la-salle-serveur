@@ -1,0 +1,13 @@
+# Case 04 · Bonus : ~/.ssh/config sur TON POSTE
+# Avec ça, « ssh quiche-prod » suffit, et tu passes par le bastion sans y penser.
+
+Host bastion
+    HostName bastion.exemple.fr
+    User nico
+    IdentityFile ~/.ssh/id_ed25519
+
+Host quiche-prod
+    HostName 10.0.0.10
+    User nico
+    IdentityFile ~/.ssh/id_ed25519
+    ProxyJump bastion
