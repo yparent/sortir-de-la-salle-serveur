@@ -45,7 +45,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 02 | mer. 2 déc. | [Tout dans Git](cases/02-tout-dans-git/) | Ouverte |
 | 03 | jeu. 3 déc. | [Le script qu'on ose relancer](cases/03-script-idempotent/) | Ouverte |
 | 04 | ven. 4 déc. | [Brûler le post-it (SSH propre)](cases/04-bruler-le-post-it/) | Ouverte |
-| 05 | sam. 5 déc. | La sauvegarde qui prouve | 5 déc. à 18h |
+| 05 | sam. 5 déc. | [La sauvegarde qui prouve](cases/05-la-sauvegarde-qui-prouve/) | Ouverte |
 | 06 | dim. 6 déc. | Le bus factor | 6 déc. à 18h |
 | 07 | lun. 7 déc. | Le playbook | 7 déc. à 18h |
 | 08 | mar. 8 déc. | Sortir les secrets de Git | 8 déc. à 18h |
