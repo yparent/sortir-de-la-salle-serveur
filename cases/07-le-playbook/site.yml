@@ -1,0 +1,65 @@
+---
+# Case 07 · Le playbook à compléter.
+# Objectif : refaire en Ansible le deploy.sh de la case 03.
+# Les deux premières tâches sont faites. À toi pour les TODO.
+#
+# Usage :
+#   ansible-playbook -i inventory.ini site.yml --check --diff
+#   ansible-playbook -i inventory.ini site.yml
+
+- name: Déployer la boutique Quiche & Clic
+  hosts: quiche
+  become: true
+
+  vars:
+    quiche_app_src: "{{ playbook_dir }}/../../quiche-app"
+    quiche_port: 8000
+    quiche_db: /var/lib/quiche/quiche.db
+    quiche_banniere: "Livraison en 24h partout en Lorraine"
+
+  tasks:
+    - name: Installer acl (nécessaire pour become_user vers un compte non root)
+      ansible.builtin.apt:
+        name: acl
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Créer l'utilisateur système quiche
+      ansible.builtin.user:
+        name: quiche
+        system: true
+        shell: /usr/sbin/nologin
+        home: /var/lib/quiche
+        create_home: false
+
+    # TODO 1 · Créer /opt/quiche et /etc/quiche (root, 0755)
+    #          puis /var/lib/quiche (quiche, 0750).
+    #          Module : ansible.builtin.file
+
+    # TODO 2 · Copier app.py, schema.sql et seed.sql dans /opt/quiche.
+    #          Module : ansible.builtin.copy, avec une boucle (loop)
+    #          Pense à notifier le handler de redémarrage.
+
+    # TODO 3 · Écrire /etc/quiche/quiche.env à partir de templates/quiche.env.j2.
+    #          Module : ansible.builtin.template
+
+    # TODO 4 · Lancer « python3 /opt/quiche/app.py init-db » en tant que quiche.
+    #          Indices : become: true + become_user: quiche, environment: QUICHE_DB,
+    #          changed_when: false (la commande ne change rien si les tables existent).
+
+    # TODO 5 · Compter les produits (app.py count), enregistrer le résultat (register),
+    #          puis lancer app.py seed SEULEMENT si le compte vaut 0 (when).
+
+    # TODO 6 · Installer l'unité systemd, puis activer et démarrer le service.
+    #          Modules : ansible.builtin.copy et ansible.builtin.systemd_service
+
+    # TODO 7 · Vérifier que http://127.0.0.1:8000/health répond 200.
+    #          Module : ansible.builtin.uri, avec retries / until.
+
+  handlers:
+    - name: Redémarrer quiche-app
+      ansible.builtin.systemd_service:
+        name: quiche-app
+        state: restarted
+        daemon_reload: true
