@@ -1,0 +1,10 @@
+# Case 08 · Règles de chiffrement sops
+# À renommer en .sops.yaml à la racine de ton dépôt infra-quiche.
+# Remplace la clé publique par la tienne (ligne « public key » de age-keygen).
+#
+# Tout fichier nommé secrets.yaml (ou *.secrets.yaml) est chiffré avec cette clé.
+# Seules les valeurs sont chiffrées : les noms des clés restent lisibles en revue.
+
+creation_rules:
+  - path_regex: (^|/)([^/]+\.)?secrets\.yaml$
+    age: age1remplacemoiparlaclepubliquedenico000000000000000000000000000

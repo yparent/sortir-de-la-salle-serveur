@@ -48,7 +48,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 05 | sam. 5 déc. | [La sauvegarde qui prouve](cases/05-la-sauvegarde-qui-prouve/) | Ouverte |
 | 06 | dim. 6 déc. | [Le bus factor](cases/06-le-bus-factor/) | Ouverte |
 | 07 | lun. 7 déc. | [Le playbook](cases/07-le-playbook/) | Ouverte |
-| 08 | mar. 8 déc. | Sortir les secrets de Git | 8 déc. à 18h |
+| 08 | mar. 8 déc. | [Sortir les secrets de Git](cases/08-sortir-les-secrets/) | Ouverte |
 | 09 | mer. 9 déc. | Une image qui ne fait pas honte | 9 déc. à 18h |
 | 10 | jeu. 10 déc. | Le pipeline | 10 déc. à 18h |
 | 11 | ven. 11 déc. | L'infra en code | 11 déc. à 18h |

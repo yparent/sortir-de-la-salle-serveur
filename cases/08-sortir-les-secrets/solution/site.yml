@@ -1,0 +1,153 @@
+---
+# Case 08 · Solution : le playbook de la case 07, avec des secrets chiffrés par sops.
+# Prérequis : ansible-galaxy collection install community.sops
+#             la clé privée age dans ~/.config/sops/age/keys.txt sur la machine qui lance Ansible
+#
+# Usage :
+#   ansible-playbook -i inventory.ini site.yml --check --diff   # voir sans rien changer
+#   ansible-playbook -i inventory.ini site.yml                  # appliquer
+
+- name: Déployer la boutique Quiche & Clic
+  hosts: quiche
+  become: true
+
+  vars:
+    quiche_app_src: "{{ playbook_dir }}/../../../quiche-app"
+    quiche_port: 8000
+    quiche_db: /var/lib/quiche/quiche.db
+    quiche_banniere: "Livraison en 24h partout en Lorraine"
+
+  pre_tasks:
+    # Déchiffre secrets.yaml en mémoire, sur la machine qui lance Ansible.
+    # Rien n'est écrit en clair sur le disque, ni ici ni dans Git.
+    - name: Charger les secrets chiffrés
+      community.sops.load_vars:
+        file: "{{ playbook_dir }}/secrets.yaml"
+      tags: [always]
+
+  tasks:
+    # Le piège de la case : sans acl, Ansible ne sait pas passer de root à l'utilisateur quiche.
+    - name: Installer acl (nécessaire pour become_user vers un compte non root)
+      ansible.builtin.apt:
+        name: acl
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+      tags: [paquets]
+
+    - name: Créer l'utilisateur système quiche
+      ansible.builtin.user:
+        name: quiche
+        system: true
+        shell: /usr/sbin/nologin
+        home: /var/lib/quiche
+        create_home: false
+
+    - name: Créer les dossiers de l'appli et de la config
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - /opt/quiche
+        - /etc/quiche
+
+    - name: Créer le dossier de la base
+      ansible.builtin.file:
+        path: /var/lib/quiche
+        state: directory
+        owner: quiche
+        group: quiche
+        mode: "0750"
+
+    - name: Copier le code de la boutique
+      ansible.builtin.copy:
+        src: "{{ quiche_app_src }}/{{ item }}"
+        dest: "/opt/quiche/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - app.py
+        - schema.sql
+        - seed.sql
+      notify: Redémarrer quiche-app
+
+    # diff: false, sinon --diff affiche les secrets en clair dans ton terminal et dans les logs de CI.
+    - name: Écrire la configuration
+      ansible.builtin.template:
+        src: templates/quiche.env.j2
+        dest: /etc/quiche/quiche.env
+        owner: root
+        group: quiche
+        mode: "0640"
+      diff: false
+      notify: Redémarrer quiche-app
+
+    - name: Créer les tables si elles n'existent pas
+      ansible.builtin.command: python3 /opt/quiche/app.py init-db
+      environment:
+        QUICHE_DB: "{{ quiche_db }}"
+      become: true
+      become_user: quiche
+      changed_when: false
+
+    - name: Compter les produits
+      ansible.builtin.command: python3 /opt/quiche/app.py count
+      environment:
+        QUICHE_DB: "{{ quiche_db }}"
+      become: true
+      become_user: quiche
+      register: nb_produits
+      changed_when: false
+
+    - name: Insérer le catalogue seulement si la table est vide
+      ansible.builtin.command: python3 /opt/quiche/app.py seed
+      environment:
+        QUICHE_DB: "{{ quiche_db }}"
+      become: true
+      become_user: quiche
+      when: nb_produits.stdout | int == 0
+      changed_when: true
+
+    - name: Installer l'unité systemd
+      ansible.builtin.copy:
+        src: "{{ quiche_app_src }}/quiche-app.service"
+        dest: /etc/systemd/system/quiche-app.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Redémarrer quiche-app
+      tags: [service]
+
+    - name: Activer et démarrer le service
+      ansible.builtin.systemd_service:
+        name: quiche-app
+        enabled: true
+        state: started
+        daemon_reload: true
+      tags: [service]
+
+    # Les handlers tournent en fin de play. On les force ici pour tester la version à jour.
+    - name: Appliquer les redémarrages en attente
+      ansible.builtin.meta: flush_handlers
+
+    - name: Vérifier que la boutique répond
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ quiche_port }}/health"
+        status_code: 200
+      register: sante
+      retries: 10
+      delay: 1
+      until: sante.status == 200
+      tags: [service]
+
+  handlers:
+    - name: Redémarrer quiche-app
+      ansible.builtin.systemd_service:
+        name: quiche-app
+        state: restarted
+        daemon_reload: true
+      tags: [service]
