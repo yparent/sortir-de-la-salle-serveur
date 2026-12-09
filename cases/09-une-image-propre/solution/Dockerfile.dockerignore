@@ -1,0 +1,12 @@
+# Case 09 · Ce que le build a le droit de voir.
+# Ce fichier, placé à côté du Dockerfile et nommé <Dockerfile>.dockerignore,
+# ne s'applique qu'à ce Dockerfile (BuildKit, activé par défaut dans Docker récent).
+#
+# On exclut tout, puis on autorise seulement ce dont l'image a besoin.
+# Ni .git, ni les secrets, ni les autres cases n'entrent dans le contexte de build.
+
+*
+!quiche-app/app.py
+!quiche-app/schema.sql
+!quiche-app/seed.sql
+!cases/09-une-image-propre/solution/entrypoint.sh

@@ -1,0 +1,21 @@
+# Case 09 · L'image de Nico, telle qu'elle tourne depuis 2021.
+# VOLONTAIREMENT MAUVAISE. Compte les problèmes avant de lire la solution.
+#
+# Construction, depuis la racine du dépôt :
+#   docker build -f cases/09-une-image-propre/Dockerfile.avant -t quiche:avant .
+
+FROM python:3
+
+RUN apt-get update && apt-get install -y gcc vim curl git
+
+COPY . /app
+WORKDIR /app/quiche-app
+
+ENV QUICHE_BIND=0.0.0.0
+ENV QUICHE_DB=/app/quiche.db
+ENV QUICHE_PAIEMENT_CLE_API=pk_quiche_9fK2mQx81LzT4vRw0aYe
+
+RUN python app.py init-db && python app.py seed
+
+EXPOSE 8000
+CMD python app.py serve
