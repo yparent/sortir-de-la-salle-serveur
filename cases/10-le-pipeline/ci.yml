@@ -1,0 +1,82 @@
+# Case 10 · Le pipeline de Quiche & Clic, pour GitHub Actions.
+# À copier dans .github/workflows/ci.yml à la racine de ton dépôt.
+# Adapte les trois chemins de la section env à ton dépôt.
+#
+# Trois jobs :
+#   lint     shellcheck, ansible-lint, hadolint
+#   secrets  gitleaks sur tout l'historique
+#   build    construit l'image, la lance, et teste la boutique pour de vrai
+# Le job build ne démarre que si les deux premiers sont verts.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOCKERFILE: cases/09-une-image-propre/solution/Dockerfile
+  PLAYBOOK: cases/07-le-playbook/solution/site.yml
+  SCRIPTS_DIR: cases
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: shellcheck
+        run: |
+          # Les scripts volontairement cassés des cases (deploy-avant.sh) sont exclus.
+          find "$SCRIPTS_DIR" -name '*.sh' ! -name '*avant*' -print0 \
+            | xargs -0 -r shellcheck
+
+      - name: ansible-lint
+        run: |
+          pip install --quiet ansible-core ansible-lint
+          ansible-lint "$PLAYBOOK"
+
+      - name: hadolint
+        run: docker run --rm -i hadolint/hadolint < "$DOCKERFILE"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # tout l'historique : un secret effacé reste dans les anciens commits
+
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 git . --redact --verbose
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, secrets]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Construire l'image
+        run: docker build -f "$DOCKERFILE" -t quiche:ci .
+
+      - name: Lancer la boutique
+        run: docker run -d --name quiche -p 8000:8000 quiche:ci
+
+      - name: Tester la boutique pour de vrai
+        run: |
+          for _ in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          NB=$(curl -fsS http://127.0.0.1:8000/api/produits | python3 -c 'import json, sys; print(len(json.load(sys.stdin)))')
+          echo "Produits au catalogue : $NB"
+          test "$NB" -eq 5
+
+      - name: Logs de la boutique en cas d'échec
+        if: failure()
+        run: docker logs quiche

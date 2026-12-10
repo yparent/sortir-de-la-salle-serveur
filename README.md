@@ -50,7 +50,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 07 | lun. 7 déc. | [Le playbook](cases/07-le-playbook/) | Ouverte |
 | 08 | mar. 8 déc. | [Sortir les secrets de Git](cases/08-sortir-les-secrets/) | Ouverte |
 | 09 | mer. 9 déc. | [Une image qui ne fait pas honte](cases/09-une-image-propre/) | Ouverte |
-| 10 | jeu. 10 déc. | Le pipeline | 10 déc. à 18h |
+| 10 | jeu. 10 déc. | [Le pipeline](cases/10-le-pipeline/) | Ouverte |
 | 11 | ven. 11 déc. | L'infra en code | 11 déc. à 18h |
 | 12 | sam. 12 déc. | Savoir dire non | 12 déc. à 18h |
 | 13 | dim. 13 déc. | Le post-mortem sans coupable | 13 déc. à 18h |
