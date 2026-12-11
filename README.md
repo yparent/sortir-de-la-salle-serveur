@@ -52,7 +52,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 09 | mer. 9 déc. | [Une image qui ne fait pas honte](cases/09-une-image-propre/) | Ouverte |
 | 10 | jeu. 10 déc. | [Le pipeline](cases/10-le-pipeline/) | Ouverte |
 | 11 | ven. 11 déc. | [L'infra en code](cases/11-infra-en-code/) | Ouverte |
-| 12 | sam. 12 déc. | Savoir dire non | 12 déc. à 18h |
+| 12 | sam. 12 déc. | [Savoir dire non](cases/12-savoir-dire-non/) | Ouverte |
 | 13 | dim. 13 déc. | Le post-mortem sans coupable | 13 déc. à 18h |
 | 14 | lun. 14 déc. | Voir avant Josiane | 14 déc. à 18h |
 | 15 | mar. 15 déc. | Le dashboard que le patron comprend | 15 déc. à 18h |
