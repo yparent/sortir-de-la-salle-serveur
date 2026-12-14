@@ -1,0 +1,38 @@
+# Case 14 : Prometheus + node_exporter sur la machine de la boutique.
+#
+# Les deux conteneurs sont sur le réseau de l'hôte et n'écoutent que sur 127.0.0.1 :
+# rien n'est exposé sur internet. Pour voir l'interface depuis ton poste :
+#   ssh -L 9090:127.0.0.1:9090 ta-vm   puis http://localhost:9090
+
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.12.1
+    container_name: node-exporter
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=127.0.0.1:9100
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+
+  prometheus:
+    # 3.13 est la version LTS (support jusqu'à fin juillet 2027).
+    # Pour une petite boutique, on préfère une LTS à la toute dernière version.
+    image: quay.io/prometheus/prometheus:v3.13.5
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.listen-address=127.0.0.1:9090
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alertes.yml:/etc/prometheus/alertes.yml:ro
+      - prometheus-donnees:/prometheus
+
+volumes:
+  prometheus-donnees:

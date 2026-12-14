@@ -1,0 +1,20 @@
+groups:
+  - name: quiche-serveur
+    rules:
+      # Celle-ci est donnée en exemple.
+      - alert: CibleInjoignable
+        expr: up == 0
+        for: 2m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "{{ $labels.job }} ne répond plus sur {{ $labels.instance }}"
+
+      # TODO 2 : DisqueBientotPlein
+      # Se déclenche si un disque est utilisé à plus de 80 % pendant 10 minutes.
+      # Indices : node_filesystem_avail_bytes et node_filesystem_size_bytes.
+      # Pense à exclure les systèmes de fichiers en mémoire (fstype tmpfs, overlay...).
+
+      # TODO 3 : DisquePleinDans24h
+      # Se déclenche si, au rythme des 6 dernières heures, le disque sera plein dans 24 h.
+      # Indice : la fonction predict_linear().
