@@ -1,0 +1,38 @@
+groups:
+  - name: quiche-serveur
+    rules:
+      # Le serveur ou un exporter ne répond plus.
+      - alert: CibleInjoignable
+        expr: up == 0
+        for: 2m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "{{ $labels.job }} ne répond plus sur {{ $labels.instance }}"
+
+      # Le seuil simple : plus de 80 % utilisés pendant 10 minutes.
+      - alert: DisqueBientotPlein
+        expr: |
+          (
+            1 - node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}
+              / node_filesystem_size_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}
+          ) * 100 > 80
+        for: 10m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "{{ $labels.mountpoint }} est rempli à {{ $value | printf \"%.0f\" }} %"
+
+      # Le seuil malin : à ce rythme, le disque sera plein dans moins de 24 h.
+      # C'est cette alerte qui aurait prévenu Nico le vendredi, pas le samedi à 9h50.
+      - alert: DisquePleinDans24h
+        expr: |
+          predict_linear(
+            node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}[6h],
+            24 * 3600
+          ) < 0
+        for: 30m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "{{ $labels.mountpoint }} sera plein dans moins de 24 h au rythme actuel"

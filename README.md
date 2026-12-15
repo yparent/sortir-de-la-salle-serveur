@@ -55,7 +55,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 12 | sam. 12 déc. | [Savoir dire non](cases/12-savoir-dire-non/) | Ouverte |
 | 13 | dim. 13 déc. | [Le post-mortem sans coupable](cases/13-post-mortem-sans-coupable/) | Ouverte |
 | 14 | lun. 14 déc. | [Voir avant Josiane](cases/14-voir-avant-josiane/) | Ouverte |
-| 15 | mar. 15 déc. | Le dashboard que le patron comprend | 15 déc. à 18h |
+| 15 | mar. 15 déc. | [Le dashboard que le patron comprend](cases/15-le-dashboard-du-patron/) | Ouverte |
 | 16 | mer. 16 déc. | L'alerte qui ne réveille pas pour rien | 16 déc. à 18h |
 | 17 | jeu. 17 déc. | Tous les logs, une seule fenêtre | 17 déc. à 18h |
 | 18 | ven. 18 déc. | Trouver le plafond avant les clients | 18 déc. à 18h |

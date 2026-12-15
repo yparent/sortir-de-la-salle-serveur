@@ -1,0 +1,18 @@
+[Unit]
+Description=Quiche & Clic : métriques métier pour Prometheus (case 15)
+After=quiche-app.service
+
+[Service]
+Type=oneshot
+User=quiche
+Group=quiche
+Environment=QUICHE_DB=/var/lib/quiche/quiche.db
+Environment=TEXTFILE_DIR=/var/lib/node_exporter/textfile
+Environment=QUICHE_FUSEAU=Europe/Paris
+ExecStart=/usr/bin/python3 /opt/quiche/metriques_boutique.py
+# Le script ne lit que la base et n'écrit que dans le dossier textfile.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/node_exporter/textfile
