@@ -1,0 +1,113 @@
+groups:
+  # Les alertes des cases 14 et 15, inchangées.
+  - name: quiche-serveur
+    rules:
+      - alert: CibleInjoignable
+        expr: up == 0
+        for: 2m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "{{ $labels.job }} ne répond plus sur {{ $labels.instance }}"
+
+      - alert: DisqueBientotPlein
+        expr: |
+          (
+            1 - node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}
+              / node_filesystem_size_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}
+          ) * 100 > 80
+        for: 10m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "{{ $labels.mountpoint }} est rempli à {{ $value | printf \"%.0f\" }} %"
+
+      - alert: DisquePleinDans24h
+        expr: |
+          predict_linear(
+            node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs"}[6h],
+            24 * 3600
+          ) < 0
+        for: 30m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "{{ $labels.mountpoint }} sera plein dans moins de 24 h au rythme actuel"
+
+  # Case 16 : l'objectif de disponibilité (SLO) de la boutique.
+  # Objectif : 99,5 % des sondes réussies sur 30 jours.
+  # Budget d'erreur : 0,5 %, soit environ 3 h 36 de panne autorisée par mois.
+  - name: quiche-slo
+    rules:
+      # Taux d'échec des sondes sur plusieurs fenêtres. Calculé une fois, réutilisé par les alertes.
+      - record: slo:boutique_erreurs:ratio_5m
+        expr: 1 - avg(avg_over_time(probe_success{slo="boutique"}[5m]))
+      - record: slo:boutique_erreurs:ratio_30m
+        expr: 1 - avg(avg_over_time(probe_success{slo="boutique"}[30m]))
+      - record: slo:boutique_erreurs:ratio_1h
+        expr: 1 - avg(avg_over_time(probe_success{slo="boutique"}[1h]))
+      - record: slo:boutique_erreurs:ratio_6h
+        expr: 1 - avg(avg_over_time(probe_success{slo="boutique"}[6h]))
+
+      # On brûle le budget 14,4 fois trop vite : à ce rythme, tout le budget du mois
+      # part en 2 jours. Ça mérite un message, même la nuit.
+      # Les deux fenêtres : 1 h pour être sûr que ce n'est pas un hoquet,
+      # 5 min pour que l'alerte s'arrête vite quand c'est réparé.
+      # La fenêtre courte est écrite en premier : c'est sa valeur qui s'affiche dans le message.
+      - alert: BoutiqueBudgetBruleVite
+        expr: |
+          slo:boutique_erreurs:ratio_5m > (14.4 * 0.005)
+          and
+          slo:boutique_erreurs:ratio_1h > (14.4 * 0.005)
+        for: 2m
+        labels:
+          gravite: critique
+        annotations:
+          resume: "La boutique échoue sur {{ $value | humanizePercentage }} des tests depuis 5 min. Le budget du mois part en 2 jours à ce rythme."
+
+      # On brûle le budget 6 fois trop vite : tout part en 5 jours.
+      # Ça peut attendre le matin.
+      - alert: BoutiqueBudgetBruleLentement
+        expr: |
+          slo:boutique_erreurs:ratio_30m > (6 * 0.005)
+          and
+          slo:boutique_erreurs:ratio_6h > (6 * 0.005)
+        for: 15m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "La boutique échoue sur {{ $value | humanizePercentage }} des tests depuis 30 min. À regarder dans la journée."
+
+  # Case 16 : le signal métier. C'est celui-là qui aurait vu le 12 décembre :
+  # /health répondait "ok" (il ne fait que lire), mais plus rien ne s'écrivait.
+  - name: quiche-metier
+    rules:
+      - alert: PasDeCommandeDepuis2h
+        expr: time() - quiche_derniere_commande_timestamp_seconds > 2 * 3600
+        for: 5m
+        labels:
+          gravite: critique
+          horaires: ouverture
+        annotations:
+          resume: "Aucune commande depuis {{ $value | humanizeDuration }} pendant les heures d'ouverture."
+
+      - alert: MetriquesBoutiquePerimees
+        expr: time() - quiche_metriques_generees_timestamp_seconds > 300
+        for: 5m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "Le script de la case 15 n'a pas tourné depuis {{ $value | humanizeDuration }}. Le dashboard d'Hubert est figé."
+
+  # Case 16 : l'alerte qui sonne tout le temps, exprès.
+  # Alertmanager la transmet à un service extérieur toutes les minutes.
+  # Si elle n'arrive plus, c'est que Prometheus, Alertmanager ou le serveur est tombé,
+  # et c'est le service extérieur qui prévient.
+  - name: quiche-veilleur
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          gravite: veilleur
+        annotations:
+          resume: "Je suis vivant. Si ce message n'arrive plus, ce n'est pas bon signe."

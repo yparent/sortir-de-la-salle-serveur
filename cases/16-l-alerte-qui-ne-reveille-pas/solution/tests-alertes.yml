@@ -1,0 +1,100 @@
+# Tests des alertes de la case 16 avec promtool.
+#   docker run --rm -v "$PWD:/w" -w /w --entrypoint promtool \
+#     quay.io/prometheus/prometheus:v3.13.5 test rules tests-alertes.yml
+
+rule_files:
+  - alertes.yml
+
+evaluation_interval: 1m
+
+tests:
+  # Panne franche : la boutique ne répond plus du tout pendant 10 minutes.
+  # L'alerte rapide doit sonner, la lente se tait (elle attend 15 min de "for").
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/health"}'
+        values: "1x60 0x10"
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/api/produits"}'
+        values: "1x60 0x10"
+    alert_rule_test:
+      - eval_time: 62m
+        alertname: BoutiqueBudgetBruleVite
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: BoutiqueBudgetBruleVite
+        exp_alerts:
+          - exp_labels:
+              gravite: critique
+            exp_annotations:
+              resume: "La boutique échoue sur 100% des tests depuis 5 min. Le budget du mois part en 2 jours à ce rythme."
+      - eval_time: 70m
+        alertname: BoutiqueBudgetBruleLentement
+        exp_alerts: []
+
+  # Un hoquet : une seule sonde ratée sur une heure. Personne ne doit être réveillé.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/health"}'
+        values: "1x30 0 1x40"
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/api/produits"}'
+        values: "1x71"
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: BoutiqueBudgetBruleVite
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: BoutiqueBudgetBruleLentement
+        exp_alerts: []
+
+  # Dégradation lente : la sonde /health rate 1 fois sur 10, en continu.
+  # Sur les deux sondes, ça fait 5 % d'échec : sous le seuil rapide (7,2 %),
+  # au-dessus du seuil lent (3 %). Message dans la journée, pas de réveil.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/health"}'
+        values: "1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 0"
+      - series: 'probe_success{slo="boutique",url="http://127.0.0.1:8000/api/produits"}'
+        values: "1x420"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: BoutiqueBudgetBruleVite
+        exp_alerts: []
+      - eval_time: 90m
+        alertname: BoutiqueBudgetBruleLentement
+        exp_alerts:
+          - exp_labels:
+              gravite: avertissement
+            exp_annotations:
+              resume: "La boutique échoue sur 5% des tests depuis 30 min. À regarder dans la journée."
+
+  # Le 12 décembre rejoué : la dernière commande date de 9h12, la boutique répond toujours.
+  # 2 h plus tard (+5 min de "for"), l'alerte métier sonne.
+  - interval: 1m
+    input_series:
+      - series: 'quiche_derniere_commande_timestamp_seconds{job="node"}'
+        values: "0x200"
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: PasDeCommandeDepuis2h
+        exp_alerts: []
+      - eval_time: 2h10m
+        alertname: PasDeCommandeDepuis2h
+        exp_alerts:
+          - exp_labels:
+              gravite: critique
+              horaires: ouverture
+              job: node
+            exp_annotations:
+              resume: "Aucune commande depuis 2h 10m 0s pendant les heures d'ouverture."
+
+  # Le veilleur sonne toujours.
+  - interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: Watchdog
+        exp_alerts:
+          - exp_labels:
+              gravite: veilleur
+            exp_annotations:
+              resume: "Je suis vivant. Si ce message n'arrive plus, ce n'est pas bon signe."

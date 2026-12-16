@@ -56,11 +56,11 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 13 | dim. 13 déc. | [Le post-mortem sans coupable](cases/13-post-mortem-sans-coupable/) | Ouverte |
 | 14 | lun. 14 déc. | [Voir avant Josiane](cases/14-voir-avant-josiane/) | Ouverte |
 | 15 | mar. 15 déc. | [Le dashboard que le patron comprend](cases/15-le-dashboard-du-patron/) | Ouverte |
-| 16 | mer. 16 déc. | L'alerte qui ne réveille pas pour rien | 16 déc. à 18h |
+| 16 | mer. 16 déc. | [L'alerte qui ne réveille pas pour rien](cases/16-l-alerte-qui-ne-reveille-pas/) | Ouverte |
 | 17 | jeu. 17 déc. | Tous les logs, une seule fenêtre | 17 déc. à 18h |
 | 18 | ven. 18 déc. | Trouver le plafond avant les clients | 18 déc. à 18h |
 | 19 | sam. 19 déc. | L'astreinte soutenable | 19 déc. à 18h |
-| 20 | dim. 20 déc. | La case votée par la communauté | 20 déc. à 18h |
+| 20 | dim. 20 déc. | La case votée par la communauté (vote en cours : A Vault/OpenBao, B Caddy, C WireGuard) | 20 déc. à 18h |
 | 21 | lun. 21 déc. | Faut-il Kubernetes ? | 21 déc. à 18h |
 | 22 | mar. 22 déc. | La prod qui se déploie sans toi | 22 déc. à 18h |
 | 23 | mer. 23 déc. | L'IA de garde, en laisse | 23 déc. à 18h |
