@@ -1,0 +1,233 @@
+{
+  "uid": "quiche-logs",
+  "title": "Quiche & Clic : les logs",
+  "tags": [
+    "quiche",
+    "logs"
+  ],
+  "timezone": "Europe/Paris",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Erreurs de la boutique (codes 5xx et plantages)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-quiche"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-quiche"
+          },
+          "expr": "sum(count_over_time({unit=\"quiche-app.service\"} |~ `\" 5\\d\\d |Traceback|Error` [5m]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "Erreurs sur 5 min"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Qui appelle la boutique (dernière heure)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-quiche"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-quiche"
+          },
+          "expr": "topk(10, sum by (ip) (count_over_time({unit=\"quiche-app.service\"} | regexp `^\\S+ (?P<ip>\\S+) \"(?P<methode>\\S+) (?P<chemin>\\S+) [^\"]*\" (?P<statut>\\d{3})` | ip != \"\" [1h])))",
+          "refId": "A",
+          "queryType": "instant",
+          "legendFormat": "{{ip}}",
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "ip": "IP",
+              "Value": "Requêtes",
+              "Value #A": "Requêtes"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requêtes",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requêtes"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2C94C"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "logs",
+      "title": "Journal de la boutique",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-quiche"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-quiche"
+          },
+          "expr": "{unit=\"quiche-app.service\"}",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "Connexions SSH refusées",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-quiche"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki-quiche"
+          },
+          "expr": "{unit=~\"ssh.service|sshd.service\"} |~ `Failed|Invalid user|Connection closed by authenticating user`",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

@@ -1,0 +1,52 @@
+# Loki en un seul processus, pour un seul serveur. Les logs sont stockés sur le disque local.
+auth_enabled: false
+
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 3100
+  grpc_listen_address: 127.0.0.1
+  grpc_listen_port: 9096
+  log_level: warn
+
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+# Loki écoute seulement sur 127.0.0.1 : il doit aussi s'annoncer sur cette adresse,
+# sinon ses composants internes essaient de se joindre par l'IP de docker0 et les requêtes échouent.
+frontend:
+  address: 127.0.0.1
+
+schema_config:
+  configs:
+    - from: "2026-12-01"
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # 30 jours de logs, comme les métriques de Prometheus.
+  retention_period: 30d
+  # Refuse les logs de plus d'une semaine envoyés en retard.
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+compactor:
+  working_directory: /loki/compactor
+  # Sans ça, retention_period ne supprime rien et le disque se remplit (souviens-toi du 12 décembre).
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

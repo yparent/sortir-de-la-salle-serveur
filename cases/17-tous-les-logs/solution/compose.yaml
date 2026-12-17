@@ -1,0 +1,116 @@
+# Case 17 : la pile des cases 14 à 16, plus Loki (stockage des logs) et Alloy (collecte).
+# Tout écoute sur 127.0.0.1. Depuis ton poste :
+#   ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 ta-vm
+
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.12.1
+    container_name: node-exporter
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=127.0.0.1:9100
+      - --collector.textfile.directory=/host/var/lib/node_exporter/textfile
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+
+  # Nouveau : teste la boutique comme un client, de l'extérieur de l'appli.
+  blackbox:
+    image: quay.io/prometheus/blackbox-exporter:v0.30.0
+    container_name: blackbox
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+      - --web.listen-address=127.0.0.1:9115
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./blackbox.yml:/etc/blackbox/blackbox.yml:ro
+
+  prometheus:
+    image: quay.io/prometheus/prometheus:v3.13.5
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.listen-address=127.0.0.1:9090
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alertes.yml:/etc/prometheus/alertes.yml:ro
+      - prometheus-donnees:/prometheus
+
+  # Nouveau : reçoit les alertes de Prometheus et décide qui prévenir, quand et comment.
+  alertmanager:
+    image: quay.io/prometheus/alertmanager:v0.35.1
+    container_name: alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=127.0.0.1:9093
+      - --cluster.listen-address=
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./secrets:/etc/alertmanager/secrets:ro
+      - alertmanager-donnees:/alertmanager
+
+  # Nouveau : stocke les logs. Mode « monolithique » : un seul processus, stockage sur disque.
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    command:
+      - -config.file=/etc/loki/loki.yml
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./loki.yml:/etc/loki/loki.yml:ro
+      - loki-donnees:/loki
+
+  # Nouveau : lit le journal systemd de la machine et l'envoie à Loki.
+  # Remplace Promtail, en fin de vie depuis le 2 mars 2026.
+  alloy:
+    image: grafana/alloy:v1.23.0
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      # Le journal systemd, en lecture seule. /var/log/journal sur disque, /run/log/journal en mémoire.
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - alloy-donnees:/var/lib/alloy/data
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    container_name: grafana
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "3000"
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Renseigne GRAFANA_ADMIN_PASSWORD dans .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Paris
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-donnees:/var/lib/grafana
+
+volumes:
+  loki-donnees:
+  alloy-donnees:
+  prometheus-donnees:
+  alertmanager-donnees:
+  grafana-donnees:
