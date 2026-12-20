@@ -1,0 +1,56 @@
+// Case 17 : Alloy lit le journal systemd et envoie les lignes à Loki.
+// Case 20 : ajout du label container, pour retrouver les logs de Caddy.
+// Interface de diagnostic : http://127.0.0.1:12345 (par tunnel SSH).
+
+// 1. On transforme les champs du journal en labels Loki.
+//    Peu de labels, et seulement des valeurs en nombre limité :
+//    le nom du service et le niveau de gravité (level, que Grafana sait colorer). Jamais l'IP, l'URL ou l'utilisateur.
+discovery.relabel "journal" {
+	targets = []
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+
+	// Case 20 : les conteneurs qui écrivent dans le journal (driver journald) ont un nom.
+	rule {
+		source_labels = ["__journal_container_name"]
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__journal_priority_keyword"]
+		target_label  = "level"
+	}
+}
+
+// 2. On lit le journal.
+loki.source.journal "systeme" {
+	max_age       = "12h"
+	relabel_rules = discovery.relabel.journal.rules
+	labels        = {
+		job     = "journal",
+		serveur = "QUICHE-PROD-01",
+	}
+	forward_to = [loki.process.tri.receiver]
+}
+
+// 3. On jette le bruit avant de l'envoyer.
+//    Les sondes de la case 16 appellent /health et /api/produits toutes les 15 secondes
+//    depuis 127.0.0.1 : 11 520 lignes par jour qui ne racontent rien.
+loki.process "tri" {
+	stage.drop {
+		expression          = "127\\.0\\.0\\.1 \"GET /(health|api/produits) HTTP"
+		drop_counter_reason = "sondes_blackbox"
+	}
+
+	forward_to = [loki.write.local.receiver]
+}
+
+// 4. On envoie à Loki.
+loki.write "local" {
+	endpoint {
+		url = "http://127.0.0.1:3100/loki/api/v1/push"
+	}
+}

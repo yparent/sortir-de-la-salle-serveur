@@ -1,0 +1,40 @@
+# Case 20 : Caddy devant la boutique et devant le dashboard d'Hubert.
+# HTTPS automatique avec Let's Encrypt : rien d'autre à configurer que le nom de domaine.
+{
+	email {$ACME_EMAIL}
+	# Expose des métriques pour Prometheus sur l'API d'admin (127.0.0.1:2019/metrics).
+	metrics
+}
+
+# Ce qui s'applique aux deux sites.
+(commun) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+# La boutique.
+{$QUICHE_DOMAINE} {
+	import commun
+
+	# Le nombre de commandes de la dernière heure n'a rien à faire sur internet :
+	# c'est exactement ce que le robot de la case 17 aurait aimé lire.
+	@interne path /api/stats
+	respond @interne 404
+
+	reverse_proxy 127.0.0.1:8000
+}
+
+# Le tableau de bord d'Hubert (Grafana, case 15). Grafana garde sa propre connexion.
+stats.{$QUICHE_DOMAINE} {
+	import commun
+	reverse_proxy 127.0.0.1:3000
+}

@@ -1,0 +1,25 @@
+# Case 20 : Caddy, seul service exposé sur internet (ports 80 et 443).
+# Il reçoit tout et transmet à la boutique (127.0.0.1:8000) et à Grafana (127.0.0.1:3000).
+
+services:
+  caddy:
+    image: caddy:2.11.9
+    container_name: caddy
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Les certificats vivent ici. Si tu perds ce volume, Caddy redemande des certificats
+      # à chaque démarrage, et Let's Encrypt finit par te bloquer pour la semaine.
+      - caddy-donnees:/data
+      - caddy-config:/config
+    # Les logs de Caddy partent dans le journal systemd : Alloy (case 17) les envoie à Loki.
+    logging:
+      driver: journald
+      options:
+        tag: caddy
+
+volumes:
+  caddy-donnees:
+  caddy-config:
