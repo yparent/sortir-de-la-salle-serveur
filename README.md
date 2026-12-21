@@ -61,7 +61,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 18 | ven. 18 déc. | [Trouver le plafond avant les clients](cases/18-le-test-de-charge/) | Ouverte |
 | 19 | sam. 19 déc. | [L'astreinte soutenable](cases/19-l-astreinte-soutenable/) | Ouverte |
 | 20 | dim. 20 déc. | [HTTPS devant la boutique, en 3 lignes](cases/20-https-devant-la-boutique/) (choisie par vote) | Ouverte |
-| 21 | lun. 21 déc. | Faut-il Kubernetes ? | 21 déc. à 18h |
+| 21 | lun. 21 déc. | [Faut-il Kubernetes ?](cases/21-faut-il-kubernetes/) | Ouverte |
 | 22 | mar. 22 déc. | La prod qui se déploie sans toi | 22 déc. à 18h |
 | 23 | mer. 23 déc. | L'IA de garde, en laisse | 23 déc. à 18h |
 | 24 | jeu. 24 déc. | Le rush, et les 5 chiffres qui le prouvent | 24 déc. à 18h |
