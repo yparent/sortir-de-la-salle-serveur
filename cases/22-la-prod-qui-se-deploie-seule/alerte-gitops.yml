@@ -1,0 +1,22 @@
+# Case 22 : à ajouter dans alertes.yml (case 16), groupe quiche-serveur.
+groups:
+  - name: quiche-gitops
+    rules:
+      # Le serveur n'a pas réussi à appliquer Git depuis une heure (4 passages ratés).
+      - alert: GitOpsEnPanne
+        expr: time() - quiche_gitops_dernier_succes_timestamp_seconds > 3600
+        for: 5m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "Le serveur n'a pas réussi à appliquer la config Git depuis {{ $value | humanizeDuration }}."
+
+      # Pendant le gel, le mode vérification trouve un écart entre Git et le serveur :
+      # quelqu'un a modifié le serveur à la main, ou un commit attend le dégel.
+      - alert: EcartEntreGitEtServeur
+        expr: quiche_gitops_changements{mode="verifier"} > 0
+        for: 30m
+        labels:
+          gravite: avertissement
+        annotations:
+          resume: "{{ $value }} écart(s) entre Git et le serveur. Changement à la main, ou commit qui attend la fin du gel ?"

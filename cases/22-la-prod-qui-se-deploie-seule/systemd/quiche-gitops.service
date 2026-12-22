@@ -1,0 +1,13 @@
+[Unit]
+Description=Quiche & Clic : appliquer la configuration décrite dans Git (case 22)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Variables : REPO_URL, BRANCHE, PLAYBOOK, INVENTAIRE, CLE_DEPLOIEMENT, SOPS_AGE_KEY_FILE
+EnvironmentFile=/etc/quiche/gitops.env
+ExecStart=/opt/quiche/gitops-run.sh
+# Le playbook installe des paquets et gère des services : il tourne en root.
+# C'est pour ça que la clé de déploiement est en lecture seule, et que la branche main est protégée (case 10).
+TimeoutStartSec=15min
