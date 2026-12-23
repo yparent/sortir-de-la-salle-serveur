@@ -63,7 +63,7 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 20 | dim. 20 déc. | [HTTPS devant la boutique, en 3 lignes](cases/20-https-devant-la-boutique/) (choisie par vote) | Ouverte |
 | 21 | lun. 21 déc. | [Faut-il Kubernetes ?](cases/21-faut-il-kubernetes/) | Ouverte |
 | 22 | mar. 22 déc. | [La prod qui se déploie sans toi](cases/22-la-prod-qui-se-deploie-seule/) | Ouverte |
-| 23 | mer. 23 déc. | L'IA de garde, en laisse | 23 déc. à 18h |
+| 23 | mer. 23 déc. | [L'IA de garde, en laisse](cases/23-agent-ia-lecture-seule/) | Ouverte |
 | 24 | jeu. 24 déc. | Le rush, et les 5 chiffres qui le prouvent | 24 déc. à 18h |
 | 25 | ven. 25 déc. | Nico, leader tech | 25 déc. à 18h |
 
