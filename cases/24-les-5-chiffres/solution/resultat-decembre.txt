@@ -1,0 +1,9 @@
+Période : 2026-12-01 au 2026-12-23, 17 déploiements
+
+Débit
+  1. Fréquence de déploiement          5.3 par semaine
+  2. Délai de livraison (médiane)      52 min   (commit écrit -> en prod)
+  3. Temps de rétablissement (médiane) 38 min   (déploiement raté -> réparation en prod)
+Stabilité
+  4. Taux d'échec des changements      6%   (1 déploiement(s) suivi(s) d'une réparation en moins de 24 h)
+  5. Taux de reprise                   6%   (1 déploiement(s) non planifié(s), pour réparer)
