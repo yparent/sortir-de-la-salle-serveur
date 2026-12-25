@@ -28,7 +28,7 @@ Les personnages :
 ## Comment participer
 
 1. Prépare ton terrain de jeu : voir [PREREQUIS.md](PREREQUIS.md). Jamais sur une prod qui n'est pas la tienne.
-2. Chaque soir à 18h, une nouvelle case s'ouvre ici et sur LinkedIn.
+2. Du 1er au 25 décembre, une case s'ouvrait chaque soir à 18h, ici et sur LinkedIn. Elles sont toutes disponibles.
 3. Fais le défi. Chaque case a un critère de réussite vérifiable.
 4. Poste ta case réussie sur LinkedIn avec `#SortirDeLaSalleServeur`. Une capture, une phrase sur ce que tu as appris.
 5. Une question, un blocage ? Ouvre une Discussion dans ce dépôt.
@@ -65,12 +65,14 @@ La boutique fictive que tu déploies au fil des cases est dans [quiche-app/](qui
 | 22 | mar. 22 déc. | [La prod qui se déploie sans toi](cases/22-la-prod-qui-se-deploie-seule/) | Ouverte |
 | 23 | mer. 23 déc. | [L'IA de garde, en laisse](cases/23-agent-ia-lecture-seule/) | Ouverte |
 | 24 | jeu. 24 déc. | [Le rush, et les 5 chiffres qui le prouvent](cases/24-les-5-chiffres/) | Ouverte |
-| 25 | ven. 25 déc. | Nico, leader tech | 25 déc. à 18h |
+| 25 | ven. 25 déc. | [Nico, leader tech](cases/25-nico-leader-tech/) | Ouverte |
+
+Les 25 cases sont ouvertes. Le dépôt reste en ligne et les Discussions restent ouvertes : tu peux faire le parcours à ton rythme, en commençant par la case 01.
 
 ## L'auteur
 
 Yohan Parent, architecte cloud et formateur DevOps à Nancy. 15 ans d'infra, de Kubernetes et d'IA.
-Retrouve les cases chaque soir sur LinkedIn.
+Retrouve-le sur LinkedIn.
 
 ## Licence
 
